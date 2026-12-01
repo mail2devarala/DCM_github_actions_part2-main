@@ -8,7 +8,7 @@ on:
       - "sources/**"
       - "scripts/03_load_prod_sample_data.sql"
       - "scripts/04_validate_prod.sql"
-      - ".github/workflows/**"      
+      - ".github/workflows/**"
 
 permissions:
   id-token: write
@@ -82,6 +82,27 @@ jobs:
             cp -R sources/dbt/employee_analytics/tests ci_dbt_project/
           fi
 
+      - name: Validate generated dbt package
+        run: |
+          echo "=== Current Directory ==="
+          pwd
+
+          echo ""
+          echo "=== DBT PROJECT FILES ==="
+          find ci_dbt_project -type f | sort
+
+          echo ""
+          echo "=== FOLDER STRUCTURE ==="
+          ls -laR ci_dbt_project
+
+          echo ""
+          echo "=== dbt_project.yml ==="
+          cat ci_dbt_project/dbt_project.yml
+
+          echo ""
+          echo "=== profiles.yml ==="
+          cat ci_dbt_project/profiles.yml
+
       - name: Deploy dbt project object to PROD
         run: |
           snow dbt deploy EMPLOYEE_ANALYTICS_DBT \
@@ -109,7 +130,7 @@ jobs:
             EMPLOYEE_ANALYTICS_PROD.DBT_PROJECTS.EMPLOYEE_ANALYTICS_DBT \
             build \
             --target prod
-         
+
       - name: Validate PROD
         run: |
           snow sql \
